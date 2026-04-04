@@ -20,7 +20,6 @@ class Settings(BaseSettings):
 
     whisper_model_size: str = Field(default="base")
     whisper_device: str = Field(default="cpu")
-    whisper_compute_type: str = Field(default="int8")
 
     openai_api_key: str | None = Field(default=None)
     openai_model: str = Field(default="gpt-4o-mini")

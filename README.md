@@ -5,7 +5,7 @@ Production-ready FastAPI service for translating the spoken audio in a video int
 ## Features
 
 - Extracts mono WAV audio from an uploaded video with FFmpeg.
-- Uses faster-whisper (Whisper-compatible) to produce timestamped transcript segments in the format:
+- Uses Whisper to produce timestamped transcript segments in the format:
 
 ```json
 [
@@ -48,7 +48,7 @@ README.md
 
 ## Prerequisites
 
-1. Python 3.9+
+1. Python 3.11+
 2. FFmpeg and FFprobe installed and available on `PATH`
 3. OpenAI API key for translation
 4. ElevenLabs API key and voice ID for speech generation
@@ -64,7 +64,6 @@ FFMPEG_BINARY=ffmpeg
 FFPROBE_BINARY=ffprobe
 WHISPER_MODEL_SIZE=base
 WHISPER_DEVICE=cpu
-WHISPER_COMPUTE_TYPE=int8
 OPENAI_API_KEY=your_openai_key
 OPENAI_MODEL=gpt-4o-mini
 ELEVENLABS_API_KEY=your_elevenlabs_key
@@ -82,8 +81,6 @@ source .venv/bin/activate
 pip install --upgrade pip
 pip install -r requirements.txt
 ```
-
-If you previously hit an `openai-whisper` / `pkg_resources` build error, this project now uses `faster-whisper`, which avoids that installation path on most machines.
 
 ## Run the API
 
@@ -114,7 +111,7 @@ The endpoint returns the translated audio file as a WAV stream named `final_audi
 ## Pipeline flow
 
 1. `audio_extractor.py` extracts 16 kHz mono WAV audio from the input video.
-2. `transcription_service.py` runs faster-whisper and returns timestamped segments.
+2. `transcription_service.py` runs Whisper and returns timestamped segments.
 3. `translation_service.py` translates each segment into the requested language.
 4. `tts_service.py` generates speech audio for each translated segment.
 5. `alignment_service.py` compresses or pads each segment to fit the original start/end window.
@@ -126,7 +123,7 @@ The endpoint returns the translated audio file as a WAV stream named `final_audi
 - Use a process manager such as `gunicorn` + `uvicorn.workers.UvicornWorker` for deployment.
 - Consider a queue (Celery, Dramatiq, or a cloud job runner) for long-running jobs.
 - Persist artifacts to object storage instead of the local filesystem in containerized deployments.
-- Use a larger faster-whisper model or GPU inference for better accuracy.
+- Pin a larger Whisper model or GPU inference for better accuracy.
 - Add authentication and rate limiting before exposing the API publicly.
 
 ## Testing
